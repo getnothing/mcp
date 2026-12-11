@@ -1,6 +1,6 @@
 {
   "name": "@getnothing/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Read-only Model Context Protocol server that lets coding agents use nothing ui: components, tokens, themes and icons.",
   "keywords": [
     "design-system",

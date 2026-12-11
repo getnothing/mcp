@@ -1,5 +1,11 @@
 # @getnothing/mcp
 
+## 0.2.0
+
+### Minor Changes
+
+- 2a96b04: Require Node 26 or later, the current LTS (`engines.node` `>=26`).
+
 ## 0.1.0
 
 ### Minor Changes
