@@ -1,0 +1,28 @@
+---
+title: Vue d’ensemble
+description: Un serveur MCP qui donne aux agents de code les composants, les tokens, les thèmes et les icônes de nothing ui.
+sidebar_label: Vue d’ensemble
+order: 0
+---
+
+Un serveur [Model Context Protocol](https://modelcontextprotocol.io) en lecture seule qui permet aux agents de code
+d’utiliser [nothing ui](https://ui.getnothing.dev/) au lieu de réécrire les composants. Un agent peut chercher parmi les
+composants, lire leur API, leurs exemples et leur code source, déterminer quoi installer, choisir ou générer un thème,
+lire les tokens de design et trouver des icônes.
+
+```sh
+claude mcp add nothing -- npx -y @getnothing/mcp
+```
+
+- **Économe en tokens** : les résumés d’abord, le code source seulement à la demande. `get_component` pour `button`
+  répond en moins de 4 Ko.
+- **Lecture seule** : rien n’est écrit sur le disque, pas de shell, aucun accès réseau hormis la récupération du
+  registre.
+- **Deux dépendances d’exécution** : `@modelcontextprotocol/sdk` et `zod`. Les réponses sont mises en cache en mémoire,
+  par processus.
+
+## Fonctionnement
+
+Un serveur MCP stdio. Il récupère le [registre de nothing ui](https://ui.getnothing.dev/r/index.json) (`r/*.json`,
+thèmes, tokens, icônes, `llms.txt`) à la demande, garde chaque réponse en cache pendant toute la vie du processus, et
+chaque [outil](./tools.mdx) répond en JSON compact.

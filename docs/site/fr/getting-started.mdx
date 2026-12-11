@@ -1,0 +1,43 @@
+---
+title: Bien démarrer
+description: Ajoutez le serveur à votre agent, demandez-lui un composant et installez ce qu’il a trouvé dans nothing ui.
+order: 1
+---
+
+## Prérequis
+
+Node 26 ou plus récent. Rien à installer : les clients MCP lancent le serveur avec `npx -y @getnothing/mcp`.
+
+## Démarrage rapide
+
+<Steps>
+
+### Ajoutez le serveur
+
+```sh
+claude mcp add nothing -- npx -y @getnothing/mcp
+```
+
+Codex, Cursor et les autres clients : voir [Mise en place](./setup.mdx).
+
+### Demandez ce dont vous avez besoin
+
+Par exemple : « ajoute une boîte de dialogue de réglages avec nothing ui ». L’agent cherche parmi les composants, lit
+l’API et les exemples de Dialog, et détermine quoi installer, au lieu d’écrire une boîte de dialogue de zéro.
+
+### Installez ce qu’il a trouvé
+
+Les réponses contiennent la commande d’installation, par exemple `npx @getnothing/cli add dialog` avec
+[nothing cli](https://cli.getnothing.dev/), ou la ligne d’import depuis `@getnothing/ui`.
+
+</Steps>
+
+## Ce que l’agent peut lire
+
+| Besoin                   | Outils                                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Trouver un composant     | [`search_components`](./tools.mdx#search_components)                                                                                                                                 |
+| L’utiliser               | [`get_component`](./tools.mdx#get_component), [`get_component_examples`](./tools.mdx#get_component_examples)                                                                         |
+| Le copier ou l’installer | [`get_component_source`](./tools.mdx#get_component_source), [`get_component_dependencies`](./tools.mdx#get_component_dependencies)                                                   |
+| Donner un style à l’app  | [`list_themes`](./tools.mdx#list_themes), [`get_theme`](./tools.mdx#get_theme), [`generate_theme`](./tools.mdx#generate_theme), [`get_design_tokens`](./tools.mdx#get_design_tokens) |
+| Trouver une icône        | [`search_icons`](./tools.mdx#search_icons), [`get_icon`](./tools.mdx#get_icon)                                                                                                       |

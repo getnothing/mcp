@@ -1,0 +1,52 @@
+---
+title: Configuración inicial
+description: Añade el servidor a Claude Code, Codex, Cursor o cualquier otro cliente MCP, y apúntalo a otro registro.
+order: 2
+---
+
+## Añadir el servidor a tu agente
+
+<CodeGroup titles={['Claude Code', 'Codex', 'Cursor']}>
+
+```sh
+claude mcp add nothing -- npx -y @getnothing/mcp
+```
+
+```toml
+# ~/.codex/config.toml, or: codex mcp add nothing -- npx -y @getnothing/mcp
+[mcp_servers.nothing]
+command = "npx"
+args = ["-y", "@getnothing/mcp"]
+```
+
+```json
+// .cursor/mcp.json (project) or ~/.cursor/mcp.json (global)
+{
+  "mcpServers": {
+    "nothing": {
+      "command": "npx",
+      "args": ["-y", "@getnothing/mcp"]
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+Cualquier otro cliente MCP: ejecuta `npx -y @getnothing/mcp` como servidor stdio.
+
+## Registro
+
+| Opción                    | Descripción                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--registry <url \| dir>` | URL base del registro, o un directorio local (`packages/ui/registry/dist/public`). Tiene prioridad sobre la variable de entorno. |
+| `NOTHING_REGISTRY`        | Lo mismo, como variable de entorno.                                                                                              |
+| por defecto               | `https://ui.getnothing.dev/`                                                                                                     |
+
+```sh
+npx -y @getnothing/mcp --registry ../ui/registry/dist/public   # a local build
+NOTHING_REGISTRY=https://example.com/ui/ npx -y @getnothing/mcp # a mirror
+```
+
+La estructura del registro es `r/index.json`, `r/<slug>.json`, `r/primitive-*.json`, `r/util-*.json`, `r/tokens.json`,
+`r/themes/*`, `r/icons.json`, `llms.txt` y `llms-full.txt`.

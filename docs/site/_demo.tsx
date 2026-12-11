@@ -1,6 +1,9 @@
 // The home's live demo: pick a tool and watch an agent call it. Names, titles, descriptions and input schemas are the
 // server's own (tools/list of @getnothing/mcp 0.1.0). Questions are examples; results were captured from the real
 // handlers against the published registry, then trimmed where they show `…`. The UI labels them as examples.
+// The UI and the example questions speak the page's language; what the server sends (titles, descriptions, schemas,
+// calls and results) stays in English, as the server writes it.
+import { useI18n } from '@getnothing/docs';
 import { ArrowCounterClockwiseIcon } from '@getnothing/icons';
 import {
   Badge,
@@ -19,6 +22,107 @@ import { useEffect, useRef, useState } from 'react';
 
 import './_demo.css';
 
+const en = {
+  tool: 'Tool',
+  schema: 'Schema',
+  input: 'Input',
+  noArguments: 'No arguments.',
+  required: 'required',
+  optional: 'optional',
+  replay: 'Replay',
+  exchange: 'example exchange',
+  runAgain: 'Run again',
+  agent: 'Agent',
+  toolCall: 'Tool call',
+  result: 'Result',
+  example: 'Example',
+  waiting: (tool: string) => `waiting for ${tool}…`,
+  readOnly: 'Read-only',
+  yes: 'yes',
+  transport: 'Transport',
+  /** An example question from the agent, per tool. */
+  questions: {
+    search_components: 'Does nothing ui have a modal I can use?',
+    get_component: 'What props does Button take?',
+    get_component_examples: 'Show me how Button is used.',
+    get_component_source: "What does button's index.ts export?",
+    get_component_dependencies: 'What comes with button if I install it?',
+    list_themes: 'Which themes ship with nothing ui?',
+    get_theme: 'Give me the editorial theme as CSS.',
+    get_design_tokens: 'Which radius tokens can I use?',
+    search_icons: 'Find me an arrow icon.',
+    get_icon: 'How do I import arrow-right?',
+    generate_theme: 'Make a theme from our brand blue, #0a84ff.',
+  },
+};
+type Copy = typeof en;
+const fr: Copy = {
+  tool: 'Outil',
+  schema: 'Schéma',
+  input: 'Entrée',
+  noArguments: 'Aucun argument.',
+  required: 'obligatoire',
+  optional: 'facultatif',
+  replay: 'Enregistrement',
+  exchange: 'échange d’exemple',
+  runAgain: 'Relancer',
+  agent: 'Agent',
+  toolCall: 'Appel d’outil',
+  result: 'Résultat',
+  example: 'Exemple',
+  waiting: (tool) => `en attente de ${tool}…`,
+  readOnly: 'Lecture seule',
+  yes: 'oui',
+  transport: 'Transport',
+  questions: {
+    search_components: 'nothing ui propose-t-il une modale que je peux utiliser ?',
+    get_component: 'Quelles props accepte Button ?',
+    get_component_examples: 'Montrez-moi comment utiliser Button.',
+    get_component_source: 'Qu’exporte le fichier index.ts de button ?',
+    get_component_dependencies: 'Qu’est-ce qui s’installe avec button ?',
+    list_themes: 'Quels thèmes sont fournis avec nothing ui ?',
+    get_theme: 'Donnez-moi le thème editorial en CSS.',
+    get_design_tokens: 'Quels tokens d’arrondi puis-je utiliser ?',
+    search_icons: 'Trouvez-moi une icône de flèche.',
+    get_icon: 'Comment importer arrow-right ?',
+    generate_theme: 'Créez un thème à partir du bleu de notre marque, #0a84ff.',
+  },
+};
+const es: Copy = {
+  tool: 'Herramienta',
+  schema: 'Esquema',
+  input: 'Entrada',
+  noArguments: 'Sin argumentos.',
+  required: 'obligatorio',
+  optional: 'opcional',
+  replay: 'Grabación',
+  exchange: 'intercambio de ejemplo',
+  runAgain: 'Volver a ejecutar',
+  agent: 'Agente',
+  toolCall: 'Llamada a herramienta',
+  result: 'Resultado',
+  example: 'Ejemplo',
+  waiting: (tool) => `esperando a ${tool}…`,
+  readOnly: 'Solo lectura',
+  yes: 'sí',
+  transport: 'Transporte',
+  questions: {
+    search_components: '¿nothing ui tiene un modal que pueda usar?',
+    get_component: '¿Qué props acepta Button?',
+    get_component_examples: 'Muéstrame cómo se usa Button.',
+    get_component_source: '¿Qué exporta el index.ts de button?',
+    get_component_dependencies: '¿Qué se instala junto con button?',
+    list_themes: '¿Qué temas incluye nothing ui?',
+    get_theme: 'Dame el tema editorial en CSS.',
+    get_design_tokens: '¿Qué tokens de redondeo puedo usar?',
+    search_icons: 'Búscame un icono de flecha.',
+    get_icon: '¿Cómo importo arrow-right?',
+    generate_theme: 'Crea un tema a partir del azul de nuestra marca, #0a84ff.',
+  },
+};
+const COPY = { en, fr, es };
+type ToolName = keyof Copy['questions'];
+
 interface Input {
   name: string;
   type: string;
@@ -27,12 +131,11 @@ interface Input {
 }
 
 interface Tool {
-  name: string;
+  name: ToolName;
   title: string;
   description: string;
   inputs: Input[];
-  /** An example question from the agent, the arguments it sends and what the tool answers. */
-  question: string;
+  /** The arguments the agent sends for the example question (`Copy['questions']`) and what the tool answers. */
   args: Record<string, unknown>;
   result: string;
 }
@@ -58,7 +161,6 @@ const TOOLS: Tool[] = [
         description: 'Restrict to one category.',
       },
     ],
-    question: 'Does nothing ui have a modal I can use?',
     args: { query: 'modal' },
     result: `{
   "count": 2,
@@ -93,7 +195,6 @@ const TOOLS: Tool[] = [
         description: 'Component slug from search_components, e.g. "button".',
       },
     ],
-    question: 'What props does Button take?',
     args: { slug: 'button' },
     result: `{
   "slug": "button",
@@ -120,7 +221,6 @@ const TOOLS: Tool[] = [
     title: 'Get component examples',
     description: 'Copy-pasteable TSX usage examples of one component (title, description, code).',
     inputs: [{ name: 'slug', type: 'string', required: true, description: 'Component slug.' }],
-    question: 'Show me how Button is used.',
     args: { slug: 'button' },
     result: `{
   "slug": "button",
@@ -146,7 +246,6 @@ const TOOLS: Tool[] = [
       },
       { name: 'file', type: 'string', description: 'File path or base name from the file list, e.g. "button.css".' },
     ],
-    question: "What does button's index.ts export?",
     args: { slug: 'button', file: 'index.ts' },
     result: `{
   "slug": "button",
@@ -166,7 +265,6 @@ const TOOLS: Tool[] = [
     description:
       'Transitive closure of a component in install order (dependencies first), the files of each item and the npm packages needed.',
     inputs: [{ name: 'slug', type: 'string', required: true, description: 'Component slug.' }],
-    question: 'What comes with button if I install it?',
     args: { slug: 'button' },
     result: `{
   "slug": "button",
@@ -185,7 +283,6 @@ const TOOLS: Tool[] = [
     title: 'List themes',
     description: 'The built-in themes (name, label, description). Apply one with `data-nt-theme="<name>"`.',
     inputs: [],
-    question: 'Which themes ship with nothing ui?',
     args: {},
     result: `{
   "themes": [
@@ -204,7 +301,6 @@ const TOOLS: Tool[] = [
       { name: 'name', type: 'string', required: true, description: 'Theme name from list_themes.' },
       { name: 'format', type: "'css' | 'json' = 'css'", description: 'Output format.' },
     ],
-    question: 'Give me the editorial theme as CSS.',
     args: { name: 'editorial', format: 'css' },
     result: `@layer nothing.theme {
   [data-nt-theme='editorial'] {
@@ -229,7 +325,6 @@ const TOOLS: Tool[] = [
         description: 'e.g. color, typography, spacing, radius, shadow, motion.',
       },
     ],
-    question: 'Which radius tokens can I use?',
     args: { category: 'radius' },
     result: `{
   "prefix": "nt",
@@ -251,7 +346,6 @@ const TOOLS: Tool[] = [
       { name: 'query', type: 'string 1–100', required: true, description: 'e.g. "arrow", "settings", "user".' },
       { name: 'limit', type: 'integer 1–50 = 20', description: 'Max results (≤ 50).' },
     ],
-    question: 'Find me an arrow icon.',
     args: { query: 'arrow', limit: 3 },
     result: `{
   "total": 145,
@@ -274,7 +368,6 @@ const TOOLS: Tool[] = [
         description: 'Icon name in kebab-case, e.g. "arrow-right".',
       },
     ],
-    question: 'How do I import arrow-right?',
     args: { name: 'arrow-right' },
     result: `{
   "name": "arrow-right",
@@ -324,7 +417,6 @@ const TOOLS: Tool[] = [
           'Control size and spacing multiplier: compact (0.85), default (1), comfortable (1.15) or a number.',
       },
     ],
-    question: 'Make a theme from our brand blue, #0a84ff.',
     args: { name: 'ocean', primary: '#0a84ff', radius: '0.5rem' },
     result: `{
   "name": "ocean",
@@ -345,27 +437,28 @@ function inline(args: Record<string, unknown>): string {
 }
 
 function Schema({ tool }: { tool: Tool }) {
+  const copy = COPY[useI18n().locale];
   const id = `mcp-demo-schema-${tool.name}`;
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline" tone="neutral" size="sm">
-          Schema
+          {copy.schema}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="mcp-demo-schema" aria-labelledby={id} side="bottom" align="end">
         <h3 id={id}>{tool.name}</h3>
         <p>{tool.description}</p>
-        <h4>Input</h4>
+        <h4>{copy.input}</h4>
         {tool.inputs.length === 0 ? (
-          <p>No arguments.</p>
+          <p>{copy.noArguments}</p>
         ) : (
           <dl>
             {tool.inputs.map((input) => (
               <div key={input.name}>
                 <dt>
                   <code>{input.name}</code>
-                  <span>{input.required ? 'required' : 'optional'}</span>
+                  <span>{input.required ? copy.required : copy.optional}</span>
                 </dt>
                 <dd>
                   <code>{input.type}</code>
@@ -382,6 +475,7 @@ function Schema({ tool }: { tool: Tool }) {
 }
 
 export default function Demo() {
+  const copy = COPY[useI18n().locale];
   const [name, setName] = useState(TOOLS[0]!.name);
   // Prerendered and before any interaction, the exchange is complete: the screen is never empty.
   const [step, setStep] = useState(STEPS);
@@ -423,14 +517,14 @@ export default function Demo() {
   };
 
   const choose = (value: string) => {
-    setName(value);
+    setName(value as ToolName);
     replay();
   };
 
   return (
     <Tabs className="mcp-demo" value={name} onValueChange={choose} variant="pills" size="sm">
       <div className="mcp-demo-picker" data-nd-part="1">
-        <TabsList aria-label="Tool">
+        <TabsList aria-label={copy.tool}>
           {TOOLS.map((entry) => (
             <TabsTrigger key={entry.name} value={entry.name}>
               {entry.name}
@@ -454,22 +548,22 @@ export default function Demo() {
           <div className="mcp-demo-transcript" data-nd-part="3">
             <div className="mcp-demo-transcript-head">
               <Badge variant="soft" tone="neutral" size="sm">
-                Replay
+                {copy.replay}
               </Badge>
-              <span>example exchange</span>
-              <IconButton aria-label="Run again" variant="ghost" tone="neutral" size="sm" onClick={replay}>
+              <span>{copy.exchange}</span>
+              <IconButton aria-label={copy.runAgain} variant="ghost" tone="neutral" size="sm" onClick={replay}>
                 <ArrowCounterClockwiseIcon />
               </IconButton>
             </div>
             {step >= 1 && (
               <div className="mcp-demo-message" data-step="1">
-                <span className="mcp-demo-label">Agent</span>
-                <p>{entry.question}</p>
+                <span className="mcp-demo-label">{copy.agent}</span>
+                <p>{copy.questions[entry.name]}</p>
               </div>
             )}
             {step >= 2 && (
               <div className="mcp-demo-message" data-step="2" data-kind="call">
-                <span className="mcp-demo-label">Tool call</span>
+                <span className="mcp-demo-label">{copy.toolCall}</span>
                 <pre>
                   <code>
                     <strong>{entry.name}</strong> {inline(entry.args)}
@@ -480,9 +574,9 @@ export default function Demo() {
             {step >= 3 && (
               <div className="mcp-demo-message" data-step="3" data-kind="result">
                 <span className="mcp-demo-label">
-                  Result
+                  {copy.result}
                   <Badge variant="soft" tone="info" size="sm">
-                    Example
+                    {copy.example}
                   </Badge>
                 </span>
                 <pre>
@@ -490,22 +584,22 @@ export default function Demo() {
                 </pre>
               </div>
             )}
-            {running && <p className="mcp-demo-waiting">{step === 2 ? `waiting for ${entry.name}…` : '…'}</p>}
+            {running && <p className="mcp-demo-waiting">{step === 2 ? copy.waiting(entry.name) : '…'}</p>}
           </div>
         </TabsContent>
       ))}
 
       <dl className="nd-readout" data-nd-part="4">
         <div>
-          <dt>Tool</dt>
+          <dt>{copy.tool}</dt>
           <dd>{tool.name}</dd>
         </div>
         <div>
-          <dt>Read-only</dt>
-          <dd>yes</dd>
+          <dt>{copy.readOnly}</dt>
+          <dd>{copy.yes}</dd>
         </div>
         <div>
-          <dt>Transport</dt>
+          <dt>{copy.transport}</dt>
           <dd>stdio</dd>
         </div>
       </dl>
