@@ -1,0 +1,234 @@
+@layer nothing.docs {
+  .mcp-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nt-space-4);
+  }
+
+  .mcp-demo-picker {
+    min-width: 0;
+  }
+
+  /* Eleven tools: they wrap on a wide screen and scroll in one row on a narrow one. */
+  .mcp-demo-picker .nt-tabs-list {
+    --nt-tabs-list-gap: 0;
+    --nt-tabs-trigger-padding-x: var(--nt-space-2);
+    --nt-tabs-font-size: var(--nt-text-xs);
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .mcp-demo-picker .nt-tabs-trigger {
+    font-family: var(--nt-font-family-mono);
+  }
+
+  @media (max-width: 40rem) {
+    .mcp-demo-picker .nt-tabs-list {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+
+  /* Same height for every tool, so switching never moves the page; a long exchange scrolls. */
+  .mcp-demo-panel {
+    position: relative;
+    container-type: inline-size;
+    display: grid;
+    align-content: start;
+    gap: var(--nt-space-4);
+    overflow-y: auto;
+    height: 22rem;
+    padding: var(--nt-space-4);
+    border: var(--nt-border-width) solid var(--nt-border);
+    border-radius: var(--nt-radius-surface);
+    background: var(--nt-surface-subtle);
+    scrollbar-width: thin;
+  }
+
+  .mcp-demo-panel[hidden] {
+    display: none;
+  }
+
+  .mcp-demo-panel:focus-visible {
+    outline: var(--nt-focus-ring-width) solid var(--nt-focus-ring-color);
+    outline-offset: 2px;
+  }
+
+  .mcp-demo-tool {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nt-space-2);
+  }
+
+  .mcp-demo-tool-title {
+    margin: 0;
+    font-weight: var(--nt-weight-semibold);
+  }
+
+  .mcp-demo-transcript {
+    display: grid;
+    gap: var(--nt-space-3);
+    padding-top: var(--nt-space-3);
+    border-top: var(--nt-border-width) solid var(--nt-border);
+  }
+
+  .mcp-demo-transcript-head {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+    color: var(--nt-text-muted);
+    font-size: var(--nt-text-xs);
+  }
+
+  .mcp-demo-transcript-head .nt-icon-button {
+    margin-inline-start: auto;
+  }
+
+  .mcp-demo-message {
+    display: grid;
+    gap: var(--nt-space-1-5);
+    min-width: 0;
+  }
+
+  .mcp-demo-message p {
+    justify-self: start;
+    max-width: 100%;
+    margin: 0;
+    padding: var(--nt-space-2) var(--nt-space-3);
+    border-radius: var(--nt-radius-control);
+    background: var(--nt-background);
+    box-shadow: inset 0 0 0 var(--nt-border-width) var(--nt-border);
+    font-size: var(--nt-text-sm);
+  }
+
+  /* On a wide screen the speaker sits beside the message, like a chat log. */
+  @container (min-width: 30rem) {
+    .mcp-demo-message {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: start;
+      gap: var(--nt-space-2);
+    }
+
+    .mcp-demo-message .mcp-demo-label {
+      flex-direction: column;
+      align-items: start;
+      padding-top: var(--nt-space-2);
+    }
+  }
+
+  .mcp-demo-label {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+    color: var(--nt-text-muted);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .mcp-demo-message pre {
+    margin: 0;
+    padding: var(--nt-space-2) var(--nt-space-3);
+    border-radius: var(--nt-radius-control);
+    background: var(--nt-background);
+    box-shadow: inset 0 0 0 var(--nt-border-width) var(--nt-border);
+    color: var(--nt-text);
+    font-family: var(--nt-font-family-mono);
+    font-size: 0.75rem;
+    font-variation-settings: 'MONO' 1;
+    line-height: 1.5;
+    /* Long JSON values wrap instead of scrolling sideways. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .mcp-demo-message[data-kind='call'] pre {
+    box-shadow:
+      inset 3px 0 0 var(--nt-primary-border),
+      inset 0 0 0 var(--nt-border-width) var(--nt-border);
+  }
+
+  .mcp-demo-message[data-kind='call'] strong {
+    color: var(--nt-primary-text);
+  }
+
+  .mcp-demo-waiting {
+    margin: 0;
+    color: var(--nt-text-muted);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+  }
+
+  /* The input schema, in a popover over the page. */
+  .mcp-demo-schema {
+    width: min(26rem, calc(100vw - 2rem));
+  }
+
+  .mcp-demo-schema h3 {
+    margin: 0 0 var(--nt-space-3);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-sm);
+  }
+
+  .mcp-demo-schema h4 {
+    margin: var(--nt-space-4) 0 var(--nt-space-2);
+    color: var(--nt-text-muted);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .mcp-demo-schema p {
+    margin: 0;
+    color: var(--nt-text-muted);
+    font-size: var(--nt-text-sm);
+  }
+
+  .mcp-demo-schema dl {
+    display: grid;
+    gap: var(--nt-space-3);
+    margin: 0;
+  }
+
+  .mcp-demo-schema dt {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--nt-space-2);
+  }
+
+  .mcp-demo-schema dt code {
+    font-weight: var(--nt-weight-semibold);
+  }
+
+  .mcp-demo-schema dt span {
+    color: var(--nt-text-muted);
+    font-size: var(--nt-text-xs);
+  }
+
+  .mcp-demo-schema dd {
+    display: grid;
+    gap: var(--nt-space-0-5);
+    margin: var(--nt-space-0-5) 0 0;
+    font-size: var(--nt-text-sm);
+  }
+
+  .mcp-demo-schema dd code {
+    color: var(--nt-primary-text);
+    font-size: var(--nt-text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .mcp-demo-schema code {
+    font-family: var(--nt-font-family-mono);
+  }
+
+  .mcp-demo .nd-readout {
+    margin: 0;
+  }
+}
