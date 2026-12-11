@@ -1,0 +1,5 @@
+---
+'@getnothing/mcp': minor
+---
+
+Require Node 26 or later, the current LTS (`engines.node` `>=26`).
