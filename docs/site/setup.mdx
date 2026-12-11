@@ -1,0 +1,52 @@
+---
+title: Setup
+description: Add the server to Claude Code, Codex, Cursor or any MCP client, and point it at another registry.
+order: 2
+---
+
+## Add it to your agent
+
+<CodeGroup titles={['Claude Code', 'Codex', 'Cursor']}>
+
+```sh
+claude mcp add nothing -- npx -y @getnothing/mcp
+```
+
+```toml
+# ~/.codex/config.toml, or: codex mcp add nothing -- npx -y @getnothing/mcp
+[mcp_servers.nothing]
+command = "npx"
+args = ["-y", "@getnothing/mcp"]
+```
+
+```json
+// .cursor/mcp.json (project) or ~/.cursor/mcp.json (global)
+{
+  "mcpServers": {
+    "nothing": {
+      "command": "npx",
+      "args": ["-y", "@getnothing/mcp"]
+    }
+  }
+}
+```
+
+</CodeGroup>
+
+Any other MCP client: run `npx -y @getnothing/mcp` as a stdio server.
+
+## Registry
+
+| Option                    | Description                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `--registry <url \| dir>` | Registry base URL, or a local directory (`packages/ui/registry/dist/public`). Wins over the env. |
+| `NOTHING_REGISTRY`        | Same, as an environment variable.                                                                |
+| default                   | `https://getnothing.github.io/ui/`                                                               |
+
+```sh
+npx -y @getnothing/mcp --registry ../ui/registry/dist/public   # a local build
+NOTHING_REGISTRY=https://example.com/ui/ npx -y @getnothing/mcp # a mirror
+```
+
+The registry layout is `r/index.json`, `r/<slug>.json`, `r/primitive-*.json`, `r/util-*.json`, `r/tokens.json`,
+`r/themes/*`, `r/icons.json`, `llms.txt` and `llms-full.txt`.

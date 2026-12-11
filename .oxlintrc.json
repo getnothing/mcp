@@ -11,5 +11,6 @@
         "typescript/no-unsafe-return": "off"
       }
     }
-  ]
+  ],
+  "ignorePatterns": ["docs.config.ts", "docs/site/**"]
 }

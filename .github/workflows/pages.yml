@@ -16,3 +16,5 @@ jobs:
     with:
       path: packages/mcp
       filter: '@getnothing/mcp'
+      # Built by @getnothing/docs from docs.config.ts and docs/site.
+      docs: true

@@ -1,0 +1,43 @@
+---
+title: Getting started
+description: Add the server to your agent and ask for a component.
+order: 1
+---
+
+## Requirements
+
+Node 22 or newer. Nothing to install: MCP clients start the server with `npx -y @getnothing/mcp`.
+
+## Quick start
+
+<Steps>
+
+### Add the server
+
+```sh
+claude mcp add nothing -- npx -y @getnothing/mcp
+```
+
+Codex, Cursor and other clients: see [Setup](./setup.mdx).
+
+### Ask for what you need
+
+For example: "add a settings dialog with nothing ui". The agent searches the components, reads the Dialog API and
+examples, and resolves what to install, instead of writing a dialog from scratch.
+
+### Install what it found
+
+The answers include the install command, for example `npx @getnothing/cli add dialog` with the
+[nothing cli](https://getnothing.github.io/cli/), or the import line from `@getnothing/ui`.
+
+</Steps>
+
+## What the agent can read
+
+| Need               | Tools                                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Find a component   | [`search_components`](./tools.mdx#search_components)                                                                                                                                 |
+| Use it             | [`get_component`](./tools.mdx#get_component), [`get_component_examples`](./tools.mdx#get_component_examples)                                                                         |
+| Copy or install it | [`get_component_source`](./tools.mdx#get_component_source), [`get_component_dependencies`](./tools.mdx#get_component_dependencies)                                                   |
+| Style the app      | [`list_themes`](./tools.mdx#list_themes), [`get_theme`](./tools.mdx#get_theme), [`generate_theme`](./tools.mdx#generate_theme), [`get_design_tokens`](./tools.mdx#get_design_tokens) |
+| Find an icon       | [`search_icons`](./tools.mdx#search_icons), [`get_icon`](./tools.mdx#get_icon)                                                                                                       |
