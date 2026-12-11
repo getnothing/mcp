@@ -1,9 +1,67 @@
 {
   "name": "@getnothing/mcp",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Model Context Protocol server exposing the nothing ui registry, tokens, themes and icons to coding agents.",
+  "version": "0.1.0",
+  "description": "Read-only Model Context Protocol server that lets coding agents use nothing ui: components, tokens, themes and icons.",
+  "keywords": [
+    "design-system",
+    "getnothing",
+    "mcp",
+    "model-context-protocol",
+    "react"
+  ],
+  "homepage": "https://getnothing.github.io/mcp/",
+  "bugs": "https://github.com/getnothing/mcp/issues",
   "license": "MIT",
+  "author": "Théo BIET",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getnothing/mcp.git"
+  },
+  "bin": {
+    "nothing-mcp": "./dist/server.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "type": "module",
-  "repository": { "type": "git", "url": "git+https://github.com/getnothing/mcp.git" }
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check-types": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "changeset": "changeset"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@getnothing/oxfmt": "^0.1.0",
+    "@getnothing/oxlint": "^0.1.0",
+    "@getnothing/typescript": "^0.1.0",
+    "@types/node": "^26.6.12",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "*",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
 }
