@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import type { RegistryIndex, RegistryItem } from './types.ts';
 
-export const DEFAULT_REGISTRY = 'https://getnothing.github.io/ui/';
+export const DEFAULT_REGISTRY = 'https://ui.getnothing.dev/';
 
 /** Error whose message is safe and useful to show to the agent. */
 export class RegistryError extends Error {}

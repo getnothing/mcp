@@ -6,7 +6,7 @@ order: 0
 ---
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that lets coding agents use
-[nothing ui](https://getnothing.github.io/ui/) instead of re-writing components. An agent can search the components, read
+[nothing ui](https://ui.getnothing.dev/) instead of re-writing components. An agent can search the components, read
 their API, examples and sources, resolve what to install, pick or generate a theme, read the design tokens and find
 icons.
 
@@ -20,6 +20,6 @@ claude mcp add nothing -- npx -y @getnothing/mcp
 
 ## How it works
 
-A stdio MCP server. It fetches the [nothing ui registry](https://getnothing.github.io/ui/r/index.json) (`r/*.json`,
+A stdio MCP server. It fetches the [nothing ui registry](https://ui.getnothing.dev/r/index.json) (`r/*.json`,
 themes, tokens, icons, `llms.txt`) on demand, caches every response for the life of the process, and answers each
 [tool](./tools.mdx) with compact JSON.

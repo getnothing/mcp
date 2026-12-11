@@ -3,7 +3,7 @@
   <h1>nothing mcp</h1>
   <p><strong>Let coding agents use nothing ui instead of rewriting components.</strong></p>
   <p>A read-only MCP server: search components, read their API and sources, pick a theme, find icons.</p>
-  <p><a href="https://getnothing.github.io/mcp/">Website</a> · <a href="https://getnothing.github.io/mcp/getting-started/">Docs</a> · <a href="https://getnothing.github.io/mcp/tools/">Tools</a> · <a href="https://getnothing.github.io/mcp/changelog/">Changelog</a></p>
+  <p><a href="https://mcp.getnothing.dev/">Website</a> · <a href="https://mcp.getnothing.dev/getting-started/">Docs</a> · <a href="https://mcp.getnothing.dev/tools/">Tools</a> · <a href="https://mcp.getnothing.dev/changelog/">Changelog</a></p>
 
 [![Release](https://img.shields.io/github/v/release/getnothing/mcp?color=0e5a85)](https://github.com/getnothing/mcp/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
@@ -111,7 +111,7 @@ Any other MCP client: run `npx -y @getnothing/mcp` as a stdio server.
 | ------------------------- | ------------------------------------------------------------------------------------------------ |
 | `--registry <url \| dir>` | Registry base URL, or a local directory (`packages/ui/registry/dist/public`). Wins over the env. |
 | `NOTHING_REGISTRY`        | Same, as an environment variable.                                                                |
-| default                   | `https://getnothing.github.io/ui/`                                                               |
+| default                   | `https://ui.getnothing.dev/`                                                                     |
 
 ```sh
 npx -y @getnothing/mcp --registry ../ui/registry/dist/public   # a local build
