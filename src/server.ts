@@ -11,7 +11,7 @@ const HELP = `nothing-mcp ${SERVER_VERSION}: read-only MCP server (stdio) for no
 Usage: nothing-mcp [--registry <url|dir>]
 
   --registry <url|dir>  Registry base URL or local directory (registry/dist/public).
-                        Env: NOTHING_REGISTRY. Default: https://getnothing.github.io/ui/
+                        Env: NOTHING_REGISTRY. Default: https://ui.getnothing.dev/
   -h, --help            Show this help.
   -v, --version         Show the version.
 `;

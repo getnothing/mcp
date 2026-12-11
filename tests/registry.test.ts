@@ -12,6 +12,11 @@ describe('resolveRegistrySource', () => {
     expect(resolveRegistrySource(undefined, undefined)).toBe(DEFAULT_REGISTRY);
     expect(resolveRegistrySource('', '  ')).toBe(DEFAULT_REGISTRY);
   });
+
+  it('defaults to the nothing ui site on getnothing.dev', () => {
+    expect(DEFAULT_REGISTRY).toBe('https://ui.getnothing.dev/');
+    expect(new Registry().source).toBe('https://ui.getnothing.dev/');
+  });
 });
 
 describe('Registry over HTTP', () => {
