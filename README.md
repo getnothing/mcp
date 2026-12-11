@@ -45,7 +45,7 @@ find icons. Part of [getnothing](https://github.com/getnothing).
 - **Token-lean**: summaries first, source only on demand. `get_component` for `button` answers in under 4 KB.
 - **Read-only**: nothing is written to disk, no shell, no network except fetching the registry.
 - **Two runtime dependencies**: `@modelcontextprotocol/sdk` and `zod`. Responses are cached in memory per process.
-- Node 22 or newer, stdio transport.
+- Node 26 or newer, stdio transport.
 
 ## ⚙️ How it works
 
