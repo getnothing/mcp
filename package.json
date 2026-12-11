@@ -1,0 +1,9 @@
+{
+  "name": "@getnothing/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Model Context Protocol server exposing the nothing ui registry, tokens, themes and icons to coding agents.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/getnothing/mcp.git" }
+}
