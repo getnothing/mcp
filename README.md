@@ -1,4 +1,39 @@
-# nothing mcp
+<div align="center">
+  <img src=".github/logo.svg" width="96" alt="nothing mcp" />
+  <h1>nothing mcp</h1>
+  <p><strong>Let coding agents use nothing ui instead of rewriting components.</strong></p>
+  <p>A read-only MCP server: search components, read their API and sources, pick a theme, find icons.</p>
+  <p><a href="https://getnothing.github.io/mcp/">Website</a> · <a href="https://getnothing.github.io/mcp/">Docs</a> · <a href="CHANGELOG.md">Changelog</a></p>
+
+[![Release](https://img.shields.io/github/v/release/getnothing/mcp?color=0e5a85)](https://github.com/getnothing/mcp/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
+[![CI](https://github.com/getnothing/mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/getnothing/mcp/actions/workflows/ci.yml)
+[![Built by AI](https://img.shields.io/badge/built%20by-AI%20agents-8ccfe8)](#-built-by-ai)
+
+</div>
+
+> [!NOTE]
+> Early development: 0.x. Releases are on the [releases page](https://github.com/getnothing/mcp/releases). Part of
+> [getnothing](https://github.com/getnothing).
+
+## 📖 Table of Contents
+
+- [✨ What it is](#-what-it-is)
+- [⚙️ How it works](#%EF%B8%8F-how-it-works)
+- [💾 Install](#-install)
+- [🚀 Usage](#-usage)
+- [🔌 Setup per agent](#-setup-per-agent)
+- [🎛️ Configuration](#%EF%B8%8F-configuration)
+- [🧰 Tools](#-tools)
+- [📚 Resources](#-resources)
+- [🛠️ Build from source](#%EF%B8%8F-build-from-source)
+- [📂 Project layout](#-project-layout)
+- [🤖 Built by AI](#-built-by-ai)
+- [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
+- [⭐ Star History](#-star-history)
+
+## ✨ What it is
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that lets coding agents use
 [nothing ui](https://github.com/getnothing/ui) instead of re-writing components. An agent can search the components,
@@ -10,7 +45,26 @@ find icons. Part of [getnothing](https://github.com/getnothing).
 - **Two runtime dependencies**: `@modelcontextprotocol/sdk` and `zod`. Responses are cached in memory per process.
 - Node 22 or newer, stdio transport.
 
-## Setup
+## ⚙️ How it works
+
+A stdio MCP server built on `@modelcontextprotocol/sdk`. It fetches the nothing ui registry (`r/*.json`, themes,
+tokens, icons, `llms.txt`) on demand, caches every response in memory for the life of the process, and answers each
+tool with compact JSON: summaries first, sources only when asked.
+
+## 💾 Install
+
+Nothing to install: MCP clients start it with `npx -y @getnothing/mcp`. Add it to your agent as shown below.
+
+## 🚀 Usage
+
+```sh
+claude mcp add nothing -- npx -y @getnothing/mcp
+```
+
+Then ask your agent for what you need, for example "add a settings dialog with nothing ui": it searches the
+components, reads the Dialog API and examples, and resolves what to install, instead of writing a dialog from scratch.
+
+## 🔌 Setup per agent
 
 ### Claude Code
 
@@ -49,7 +103,7 @@ args = ["-y", "@getnothing/mcp"]
 
 Any other MCP client: run `npx -y @getnothing/mcp` as a stdio server.
 
-## Configuration
+## 🎛️ Configuration
 
 | Option                    | Description                                                                                      |
 | ------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -65,7 +119,7 @@ NOTHING_REGISTRY=https://example.com/ui/ npx -y @getnothing/mcp # a mirror
 The registry layout is `r/index.json`, `r/<slug>.json`, `r/primitive-*.json`, `r/util-*.json`, `r/tokens.json`,
 `r/themes/*`, `r/icons.json`, `llms.txt` and `llms-full.txt`.
 
-## Tools
+## 🧰 Tools
 
 All tools are read-only. Answers are compact JSON unless noted; errors come back as tool errors (`isError`) with a hint.
 
@@ -229,23 +283,55 @@ from them. Inputs are validated (hex colours, safe CSS lengths and font stacks);
 }
 ```
 
-## Resources
+## 📚 Resources
 
 | URI                       | Content                                             |
 | ------------------------- | --------------------------------------------------- |
 | `nothing://llms.txt`      | Index of nothing ui for LLMs                        |
 | `nothing://llms-full.txt` | Full reference: components, props, theming, install |
 
-## Development
+## 🛠️ Build from source
+
+This repository is the `packages/mcp` submodule of [getnothing/monorepo](https://github.com/getnothing/monorepo); work
+from the monorepo root (Node 26, pnpm 12).
 
 ```sh
-pnpm --filter @getnothing/ui registry                       # build the registry the tests read
-pnpm turbo run format:check build lint check-types test --filter=@getnothing/mcp
+git clone https://github.com/getnothing/monorepo.git getnothing && cd getnothing
+git submodule update --init packages/mcp
+pnpm install
+pnpm --filter @getnothing/mcp build
+pnpm --filter @getnothing/mcp test
 ```
 
 Tests run every tool through the SDK's in-memory transport against `packages/ui/registry/dist/public` (override with
 `NOTHING_TEST_REGISTRY`); the registry-backed suite is skipped when that directory does not exist.
 
-## License
+## 📂 Project layout
 
-MIT
+```text
+mcp/
+├── src/
+│   ├── index.ts, server.ts   stdio entry point and tool registration
+│   ├── registry.ts           registry fetching and caching
+│   ├── search.ts, format.ts  search and compact answers
+│   └── theme.ts              theme generation and contrast checks
+└── tests/                    every tool through the SDK's in-memory transport
+```
+
+## 🤖 Built by AI
+
+nothing mcp is written by AI coding agents ([Claude Code](https://claude.com/claude-code)) directed and reviewed by the
+getnothing maintainer. Every change goes through a pull request, tests and CI.
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Commits follow [gitmoji](https://gitmoji.dev) (`✨ add the thing`), one logical
+change per pull request, tests included; a change to the package carries a changeset.
+
+## 📄 License
+
+[MIT](LICENSE)
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=getnothing/mcp&type=Date)](https://star-history.com/#getnothing/mcp&Date)
