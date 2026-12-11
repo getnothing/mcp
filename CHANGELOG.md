@@ -1,5 +1,11 @@
 # @getnothing/mcp
 
+## 0.2.1
+
+### Patch Changes
+
+- 766384f: The default registry is now `https://ui.getnothing.dev/`; the old `getnothing.github.io/ui/` address still redirects.
+
 ## 0.2.0
 
 ### Minor Changes
