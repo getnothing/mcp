@@ -1,0 +1,177 @@
+---
+title: Outils
+description: Les onze outils en lecture seule et les deux ressources que le serveur met à la disposition de votre agent.
+order: 3
+---
+
+Tous les outils sont en lecture seule. Les réponses sont en JSON compact, sauf mention contraire ; les erreurs reviennent
+sous forme d’erreurs d’outil (`isError`), avec une indication pour les corriger.
+
+## `search_components`
+
+`query: string`, `category?: foundations | forms | overlays | navigation | data-display | feedback | advanced`.
+Une requête vide liste tout.
+
+```json
+{
+  "count": 1,
+  "results": [
+    {
+      "slug": "button",
+      "name": "Button",
+      "category": "foundations",
+      "status": "stable",
+      "description": "Triggers an action…"
+    }
+  ]
+}
+```
+
+## `get_component`
+
+`slug: string`. Résumé de l’API : ni code source, ni code d’exemple.
+
+```json
+{
+  "slug": "button",
+  "name": "Button",
+  "category": "foundations",
+  "status": "stable",
+  "since": "0.1.0",
+  "description": "…",
+  "whenToUse": ["…"],
+  "whenNotToUse": ["…"],
+  "parts": [
+    {
+      "name": "Button",
+      "element": "button",
+      "description": "…",
+      "props": [
+        { "name": "variant", "type": "'solid' | 'soft' | …", "default": "'solid'", "description": "Visual weight." }
+      ],
+      "dataAttributes": ["data-variant: solid | soft | …"]
+    }
+  ],
+  "keyboard": ["Enter: …"],
+  "accessibility": { "pattern": "https://www.w3.org/WAI/ARIA/apg/…", "notes": ["…"] },
+  "examples": 4,
+  "dependencies": { "primitives": ["slot"], "components": [], "npm": [] },
+  "import": "import { Button } from '@getnothing/ui';",
+  "install": "npx @getnothing/cli add button"
+}
+```
+
+## `get_component_examples`
+
+`slug: string` → `{ "slug": "button", "examples": [{ "title": "…", "description": "…", "code": "<Button>…</Button>" }] }`
+
+## `get_component_source`
+
+`slug: string` (un composant, `primitive:<name>` ou `util:<name>`), `file?: string` (chemin ou nom de base). Sans
+`file`, renvoie le `.tsx` principal. Ne l’appelez que si vous devez lire ou copier l’implémentation.
+
+```json
+{ "slug": "button", "path": "components/button/button.tsx", "type": "component", "content": "…",
+  "files": [{ "path": "components/button/button.css", "bytes": 4210 }, …] }
+```
+
+## `get_component_dependencies`
+
+`slug: string` → la fermeture transitive dans l’ordre d’installation (les dépendances d’abord) et les paquets npm
+nécessaires.
+
+```json
+{ "slug": "checkbox",
+  "installOrder": [{ "id": "util:cx", "type": "util", "files": ["utils/cx.ts"] }, …, { "id": "checkbox", "type": "component", "files": ["…"] }],
+  "npm": [], "install": "npx @getnothing/cli add checkbox" }
+```
+
+## `list_themes`
+
+Aucun argument → `{ "themes": [{ "name": "editorial", "label": "Editorial", "description": "…", "overrides": 62 }] }`
+
+## `get_theme`
+
+`name: string`, `format?: 'css' | 'json'` (`css` par défaut). `css` renvoie du CSS brut (`[data-nt-theme='…'] { … }`),
+`json` renvoie `{ name, label, description, tokens: { "<token>": "<value>" } }`.
+
+## `get_design_tokens`
+
+`tier?: foundation | semantic`, `category?: string` (`color`, `typography`, `spacing`, `radius`, `shadow`, `motion`…).
+Sans filtre : un résumé par niveau et par catégorie, plus les tokens de fondation, ceux que les thèmes surchargent.
+
+```json
+{
+  "prefix": "nt",
+  "layer": "nothing",
+  "total": 160,
+  "count": 32,
+  "tokens": [
+    {
+      "cssVar": "--nt-primary",
+      "tier": "foundation",
+      "category": "color",
+      "value": "light-dark(#18181b, #f4f4f5)",
+      "description": "Brand / primary action colour."
+    }
+  ]
+}
+```
+
+## `search_icons`
+
+`query: string`, `limit?: number` (de 1 à 50, 20 par défaut). Cherche dans le nom, les tags et la catégorie des icônes
+de [`@getnothing/icons`](https://github.com/getnothing/icons).
+
+```json
+{ "total": 34, "results": [{ "name": "arrow-right", "component": "ArrowRightIcon", "category": "arrows" }] }
+```
+
+## `get_icon`
+
+`name: string` (en kebab-case).
+
+```json
+{
+  "name": "arrow-right",
+  "component": "ArrowRightIcon",
+  "category": "arrows",
+  "tags": ["…"],
+  "variants": ["thin", "light", "regular", "bold", "fill", "duotone"],
+  "import": "import { ArrowRightIcon } from '@getnothing/icons';",
+  "importDirect": "import { ArrowRightIcon } from '@getnothing/icons/icons/arrow-right';",
+  "usage": "<ArrowRightIcon variant=\"regular\" title=\"Label\" />"
+}
+```
+
+## `generate_theme`
+
+Construit un thème personnalisé qui ne surcharge que les tokens de fondation, dans `[data-nt-theme="<name>"]` ; les
+tokens sémantiques en sont dérivés. Les entrées sont validées (couleurs hexadécimales, longueurs CSS et piles de polices
+sûres) ; les problèmes de contraste sont signalés.
+
+| Argument     | Type                                                                  | Remarques                                                      |
+| ------------ | --------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `name`       | string                                                                | Obligatoire. `^[a-z][a-z0-9-]{0,39}$`                          |
+| `primary`    | `#rgb`/`#rrggbb` ou `{ light, dark }`                                 | Obligatoire. `primary-foreground` est dérivé pour le contraste |
+| `background` | `#rgb`/`#rrggbb` ou `{ light, dark }`                                 | Facultatif                                                     |
+| `foreground` | `#rgb`/`#rrggbb` ou `{ light, dark }`                                 | Facultatif                                                     |
+| `radius`     | `0` ou une longueur (`0.375rem`, `6px`)                               | Facultatif                                                     |
+| `fontFamily` | pile de polices CSS                                                   | Facultatif. Sans `;{}<>\` ni guillemets non fermés             |
+| `density`    | `compact` (0,85), `default` (1), `comfortable` (1,15) ou de 0,7 à 1,4 | Facultatif                                                     |
+
+```json
+{
+  "name": "brand",
+  "css": "@layer nothing.theme {\n  [data-nt-theme=\"brand\"] {\n    --nt-primary: #7c3aed;\n    --nt-primary-foreground: #ffffff;\n    --nt-radius: 0.75rem;\n  }\n}\n",
+  "usage": "Load the CSS after the nothing ui styles, then set data-nt-theme=\"brand\" on <html> or any container.",
+  "notes": ["primary has the same value in light and dark; pass { light, dark } to tune each mode."]
+}
+```
+
+## Ressources
+
+| URI                       | Contenu                                                      |
+| ------------------------- | ------------------------------------------------------------ |
+| `nothing://llms.txt`      | Index de nothing ui pour les LLM                             |
+| `nothing://llms-full.txt` | Référence complète : composants, props, thèmes, installation |
