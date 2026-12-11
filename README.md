@@ -12,6 +12,8 @@
 
 </div>
 
+<p align="center"><img src=".github/assets/hero.webp" width="860" alt="The nothing mcp docs home: the one-line claude mcp add command, what the server gives an agent, and the Setup and Tools pages in the sidebar" /></p>
+
 > [!NOTE]
 > Early development: 0.x. Releases are on the [releases page](https://github.com/getnothing/mcp/releases). Part of
 > [getnothing](https://github.com/getnothing).
