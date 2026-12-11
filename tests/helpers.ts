@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -7,10 +8,17 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../src/create-server.ts';
 import { Registry } from '../src/registry.ts';
 
-/** The locally built registry: `pnpm --filter @getnothing/ui registry`. Override with NOTHING_TEST_REGISTRY. */
-export const REGISTRY_DIR = resolve(
-  process.env.NOTHING_TEST_REGISTRY ?? new URL('../../ui/registry/dist/public', import.meta.url).pathname,
-);
+function builtRegistry(): string {
+  try {
+    const pkg = createRequire(import.meta.url).resolve('@getnothing/ui/package.json');
+    return resolve(dirname(pkg), 'registry/dist/public');
+  } catch {
+    return resolve('registry-not-installed');
+  }
+}
+
+/** The registry built by `@getnothing/ui`. Override with NOTHING_TEST_REGISTRY. */
+export const REGISTRY_DIR = resolve(process.env.NOTHING_TEST_REGISTRY ?? builtRegistry());
 export const hasRegistry = existsSync(resolve(REGISTRY_DIR, 'r/index.json'));
 
 export async function connect(source: string = REGISTRY_DIR) {
