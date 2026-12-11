@@ -67,6 +67,11 @@ export default {
   project: 'mcp',
   title: 'nothing mcp',
   tagline: 'An MCP server that gives coding agents the components, tokens, themes and icons of nothing ui.',
+  seo: {
+    title: 'nothing mcp — nothing ui for coding agents, over MCP',
+    description:
+      'An MCP server for coding agents: search the nothing ui components, read their API, examples, tokens, themes and icons, and get the command that installs them.',
+  },
   repo: 'getnothing/mcp',
   version: { from: 'package.json' },
   contentDir: 'docs/site',
@@ -84,6 +89,11 @@ export default {
     fr: {
       tagline:
         'Un serveur MCP qui donne aux agents de code les composants, les tokens, les thèmes et les icônes de nothing ui.',
+      seo: {
+        title: 'nothing mcp — nothing ui pour les agents de code, via MCP',
+        description:
+          'Un serveur MCP pour agents de code : chercher les composants de nothing ui, lire leur API, exemples, tokens, thèmes et icônes, et la commande qui les installe.',
+      },
       nav: translate(nav, [{ label: 'Documentation' }, { label: 'Outils' }]),
       home: {
         actions: translate(actions, [{ label: 'Bien démarrer' }, { label: 'Outils' }]),
@@ -132,6 +142,11 @@ export default {
     es: {
       tagline:
         'Un servidor MCP que da a los agentes de programación los componentes, tokens, temas e iconos de nothing ui.',
+      seo: {
+        title: 'nothing mcp — nothing ui para agentes, vía MCP',
+        description:
+          'Un servidor MCP para agentes de programación: busca los componentes de nothing ui, lee su API, ejemplos, tokens, temas e iconos, y el comando que los instala.',
+      },
       nav: translate(nav, [{ label: 'Documentación' }, { label: 'Herramientas' }]),
       home: {
         actions: translate(actions, [{ label: 'Empezar' }, { label: 'Herramientas' }]),
